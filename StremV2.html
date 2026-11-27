@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pechi (2024)</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #0f0f0f; --surface: #1a1a1a; --text: #ffffff; --text-muted: #a3a3a3;
+            --border: rgba(255,255,255,0.1); --player-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+        .light-mode {
+            --bg: #f4f4f5; --surface: #ffffff; --text: #000000; --text-muted: #555555;
+            --border: rgba(0,0,0,0.1); --player-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        body, html {
+            margin: 0; padding: 0; background-color: var(--bg); font-family: 'Inter', sans-serif;
+            color: var(--text); transition: background-color 0.3s, color 0.3s; overflow-x: hidden;
+        }
+        .top-nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 30px; background: var(--surface); border-bottom: 1px solid var(--border);
+        }
+        .logo-area { display: flex; align-items: center; }
+        .theme-toggle { background: none; border: none; cursor: pointer; color: var(--text); padding: 5px; }
+        .theme-toggle svg { width: 24px; height: 24px; fill: currentColor; }
+
+        /* PLAYER */
+        .player-section { width: 100%; background: #000; display: flex; justify-content: center; }
+        #player-wrapper {
+            position: relative; width: 100%; max-width: 1400px; aspect-ratio: 16 / 9;
+            background: #000; box-shadow: var(--player-shadow); 
+        }
+        iframe {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            border: none; z-index: 1;
+        }
+
+        /* INFO SECTION */
+        .main-container { max-width: 1400px; margin: 0 auto; padding-bottom: 50px; }
+        
+        /* SERVER TAG */
+        .server-tags { padding: 20px 30px 0; display: flex; gap: 10px; flex-wrap: wrap; }
+        .badge-server {
+            background: rgba(255, 0, 0, 0.1); border: 1px solid #ff0000; color: #ff4d4d;
+            padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 14px; cursor: default;
+        }
+
+        .info-section { display: flex; gap: 30px; padding: 30px; align-items: flex-start; }
+        .poster { width: 180px; border-radius: 6px; box-shadow: var(--player-shadow); }
+        .meta h2 { margin: 0 0 10px 0; font-size: 32px; font-weight: 800; }
+        .badges { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .badge {
+            background: var(--surface); border: 1px solid var(--border);
+            padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 600;
+        }
+        .desc { color: var(--text-muted); line-height: 1.6; max-width: 800px; }
+
+        @media (max-width: 768px) {
+            .info-section { flex-direction: column; align-items: center; text-align: center; padding: 20px; }
+            .meta h2 { font-size: 24px; }
+            .badges, .server-tags { justify-content: center; }
+            .poster { width: 140px; }
+            .top-nav { padding: 15px 20px; }
+            .server-tags { padding: 15px 20px 0; }
+        }
+
+        /* WATERMARK */
+        .gradient-anim {
+            background: linear-gradient(135deg, var(--text-grad-1, #ffffff) 0%, var(--text-grad-2, #aaccff) 25%, var(--text-grad-3, #c9a0ff) 50%, var(--text-grad-2, #aaccff) 75%, var(--text-grad-1, #ffffff) 100%);
+            background-size: 300% 300%; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; animation: gradientFlow 6s ease-in-out infinite;
+        }
+        @keyframes gradientFlow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        .made-by-tag {
+            font-size: 1.05rem; letter-spacing: 1px; color: rgba(220, 230, 255, 0.9);
+            background: linear-gradient(135deg, color-mix(in srgb, var(--accent-1, #6a8cff) 25%, rgba(0, 0, 0, 0.65)), color-mix(in srgb, var(--accent-3, #c9a0ff) 25%, rgba(0, 0, 0, 0.65)));
+            padding: 0.5rem 1.2rem; border-radius: 100px; border: 1px solid color-mix(in srgb, var(--accent-1, #6a8cff) 45%, transparent);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 0 25px color-mix(in srgb, var(--accent-1, #6a8cff) 30%, transparent), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+            pointer-events: none; display: flex; align-items: center; gap: 8px;
+        }
+        .made-by-tag .made-by-label {
+            font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase;
+            color: rgba(200, 215, 255, 0.75); font-weight: 600; font-family: 'Inter', sans-serif;
+        }
+        .made-by-tag .ninja-font {
+            font-family: 'UnifrakturCook', 'Pirata One', 'Old English Text MT', serif;
+            font-weight: 700; font-size: 1.35rem; line-height: 1; letter-spacing: 0.5px; padding-bottom: 2px;
+        }
+        @media (max-width: 700px) {
+            .made-by-tag { font-size: 0.9rem; padding: 0.4rem 0.95rem; gap: 6px; }
+            .made-by-tag .made-by-label { font-size: 0.55rem; letter-spacing: 1.5px; }
+            .made-by-tag .ninja-font { font-size: 1.15rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <div class="logo-area">
+        <div class="made-by-tag">
+            <span class="made-by-label">Made by</span>
+            <span class="ninja-font gradient-anim">Ninja Flexx !</span>
+        </div>
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+        <svg id="theme-icon" viewBox="0 0 24 24"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    </button>
+</div>
+
+<div class="player-section">
+    <div id="player-wrapper">
+        
+        <iframe 
+            src="https://morencius.com/embed/k1s2asy2brmp?autoplay=1" 
+            referrerpolicy="no-referrer"
+            allow="autoplay; fullscreen; encrypted-media; picture-in-picture" 
+            allowfullscreen>
+        </iframe>
+
+    </div>
+</div>
+
+<div class="main-container">
+    
+    <!-- SERVER TAG -->
+    <div class="server-tags">
+        <span class="badge-server">Server 1 (Main)</span>
+    </div>
+
+    <div class="info-section">
+        <img src="https://pixibay.cc/k1s2asy2brmp_t.jpg" alt="Poster" class="poster">
+        <div class="meta">
+            <h2>Pechi (2024)</h2>
+            <div class="badges">
+                <span class="badge">1080p</span>
+                <span class="badge">WEB-DL</span>
+                <span class="badge">x264</span>
+                <span class="badge">ESub</span>
+            </div>
+            <p class="desc">
+                A gripping Tamil thriller dubbed in Hindi.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- THEME TOGGLE ---
+    const themeIcon = document.getElementById('theme-icon');
+    if (localStorage.getItem('theme') === 'light') {
+        document.body.classList.add('light-mode');
+        themeIcon.innerHTML = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" fill="currentColor"/>';
+    }
+    function toggleTheme() {
+        document.body.classList.toggle('light-mode');
+        if (document.body.classList.contains('light-mode')) {
+            localStorage.setItem('theme', 'light');
+            themeIcon.innerHTML = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" fill="currentColor"/>';
+        } else {
+            localStorage.setItem('theme', 'dark');
+            themeIcon.innerHTML = '<path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+        }
+    }
+</script>
+
+</body>
+</html>
