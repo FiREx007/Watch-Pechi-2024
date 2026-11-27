@@ -38,9 +38,7 @@
             touch-action: manipulation;
         }
         
-        video {
-            width: 100%; height: 100%; object-fit: contain;
-        }
+        video { width: 100%; height: 100%; object-fit: contain; }
 
         /* THE CUSTOM UI OVERLAY */
         .custom-controls {
@@ -89,10 +87,30 @@
         
         .quality-badge {
             background: rgba(255,255,255,0.1); padding: 3px 6px; border-radius: 4px;
-            font-size: 11px; font-weight: 600; display: flex; align-items: center;
+            font-size: 11px; font-weight: 600; display: flex; align-items: center; cursor: pointer;
+            position: relative;
         }
 
-        /* Quick Actions Feedback */
+        /* Settings & Volume Popovers */
+        .menu-popover {
+            position: absolute; bottom: 40px; right: 0;
+            background: rgba(20, 20, 20, 0.95); border: 1px solid var(--border);
+            border-radius: 8px; padding: 10px; display: none; flex-direction: column; gap: 10px;
+            width: 150px; backdrop-filter: blur(10px);
+        }
+        
+        .menu-popover.show { display: flex; }
+        
+        .volume-slider {
+            -webkit-appearance: none; width: 100%; height: 4px;
+            background: rgba(255,255,255,0.2); border-radius: 2px; outline: none;
+        }
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 12px; height: 12px;
+            background: var(--accent); border-radius: 50%; cursor: pointer;
+        }
+
+        /* Feedback & Gestures */
         .skip-feedback {
             position: absolute; top: 50%; transform: translateY(-50%);
             background: rgba(0,0,0,0.7); color: white; padding: 15px 25px;
@@ -106,7 +124,6 @@
         .skip-feedback.show { opacity: 1; }
         .skip-feedback svg { width: 24px; height: 24px; fill: white; }
 
-        /* Gesture Zones */
         .gesture-zone {
             position: absolute; top: 0; width: 50%; height: 100%;
             z-index: 5; cursor: pointer;
@@ -114,7 +131,7 @@
         .zone-left { left: 0; }
         .zone-right { right: 0; }
 
-        /* INFO SECTION */
+        /* Info Section */
         .main-container { max-width: 1400px; margin: 0 auto; padding-bottom: 50px; }
         .server-tags { padding: 20px 30px 0; display: flex; gap: 10px; flex-wrap: wrap; }
         .badge-server {
@@ -138,8 +155,8 @@
             .poster { width: 140px; }
             .top-nav { padding: 15px 20px; }
             .server-tags { padding: 15px 20px 0; }
-            .time-display, .quality-badge { display: none; } /* Hide clutter on small screens */
-            .custom-controls { padding: 15px; opacity: 1; background: transparent; } /* Always visible on mobile */
+            .time-display, .quality-badge, .right-controls svg:nth-child(1), .right-controls svg:nth-child(2) { display: none; }
+            .custom-controls { padding: 15px; opacity: 1; background: transparent; }
         }
 
         /* WATERMARK */
@@ -189,16 +206,14 @@
 <div class="player-section">
     <div id="player-wrapper" class="playing-paused">
         
-        <!-- THE NATIVE PLAYER ROUTED TO YOUR LOCAL SERVER -->
-        <video id="main-video" playsinline poster="https://pixibay.cc/k1s2asy2brmp_t.jpg">
+        <!-- Set preload="auto" to buffer instantly -->
+        <video id="main-video" playsinline preload="auto" poster="https://pixibay.cc/k1s2asy2brmp_t.jpg">
             <source src="http://192.168.1.43:8080/Pechi_Web.mp4" type="video/mp4">
         </video>
 
-        <!-- Gesture Zones for Double Tap -->
         <div class="gesture-zone zone-left" id="zone-left"></div>
         <div class="gesture-zone zone-right" id="zone-right"></div>
 
-        <!-- Visual Feedback -->
         <div class="skip-feedback left" id="fb-left">
             <svg viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg> -10s
         </div>
@@ -206,9 +221,7 @@
             <svg viewBox="0 0 24 24"><path d="M13 6v12l8.5-6L13 6zM4 18l8.5-6L4 6v12z"/></svg> +10s
         </div>
 
-        <!-- THE CUSTOM UI -->
         <div class="custom-controls">
-            <!-- Green Progress Bar -->
             <div class="progress-container" id="progress-container">
                 <div class="progress-bar" id="progress-bar"></div>
             </div>
@@ -218,15 +231,33 @@
                     <svg class="icon" id="play-btn" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                     <svg class="icon" onclick="skipVideo(-10)" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8zM10 10H8v5h2v-3.5l2 1.5v-2l-2-1z"/></svg>
                     <svg class="icon" onclick="skipVideo(10)" viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8zM14 10h-2v5h2v-3.5l2 1.5v-2l-2-1z"/></svg>
-                    <svg class="icon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                    
+                    <!-- Working Volume Control -->
+                    <div style="position: relative;">
+                        <svg class="icon" onclick="toggleVolumeMenu(event)" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                        <div class="menu-popover" id="volume-menu">
+                            <div style="font-size: 12px; color: #aaa; margin-bottom: 5px;">Volume</div>
+                            <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.05" value="1">
+                        </div>
+                    </div>
+
                     <div class="time-display" id="time-display">0:00 / 0:00</div>
                 </div>
 
                 <div class="right-controls">
-                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v7c0 1.1.9 2 2 2h4v-8H5v-1c0-3.87 3.13-7 7-7s7 3.13 7 7v1h-4v8h4c1.1 0 2-.9 2-2v-7a9 9 0 0 0-9-9z"/></svg>
-                    <svg class="icon" viewBox="0 0 24 24"><path d="M19 4H5c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 7H9.5v-.5h-2v3h2V13H11v1c0 .55-.45 1-1 1H7c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1h3c.55 0 1 .45 1 1v1zm7 0h-1.5v-.5h-2v3h2V13H18v1c0 .55-.45 1-1 1h-3c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1h3c.55 0 1 .45 1 1v1z"/></svg>
-                    <svg class="icon" viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
-                    <svg class="icon" viewBox="0 0 24 24"><path d="M19 7h-8v6h8V7zm2-4H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14z"/></svg>
+                    <!-- Working Settings Menu -->
+                    <div style="position: relative;">
+                        <svg class="icon" onclick="toggleSettingsMenu(event)" viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+                        <div class="menu-popover" id="settings-menu">
+                            <div style="font-size: 12px; color: #aaa; margin-bottom: 5px;">Playback Speed</div>
+                            <select id="speed-select" style="background: #333; color: white; border: 1px solid #555; padding: 5px; border-radius: 4px;">
+                                <option value="0.5">0.5x</option>
+                                <option value="1" selected>1x (Normal)</option>
+                                <option value="1.5">1.5x</option>
+                                <option value="2">2x</option>
+                            </select>
+                        </div>
+                    </div>
                     <div class="quality-badge">Auto - 1080p</div>
                     <svg class="icon" onclick="toggleFullScreen()" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
                 </div>
@@ -236,8 +267,6 @@
 </div>
 
 <div class="main-container">
-    
-    <!-- SERVER TAG -->
     <div class="server-tags">
         <span class="badge-server">Local MP4 Stream</span>
     </div>
@@ -252,9 +281,7 @@
                 <span class="badge">x264</span>
                 <span class="badge">ESub</span>
             </div>
-            <p class="desc">
-                A gripping Tamil thriller dubbed in Hindi. Playing perfectly from local server.
-            </p>
+            <p class="desc">A gripping Tamil thriller dubbed in Hindi. Playing perfectly from local server.</p>
         </div>
     </div>
 </div>
@@ -284,6 +311,8 @@
     const progressContainer = document.getElementById('progress-container');
     const timeDisplay = document.getElementById('time-display');
     const playerWrapper = document.getElementById('player-wrapper');
+    const volumeSlider = document.getElementById('volume-slider');
+    const speedSelect = document.getElementById('speed-select');
 
     function togglePlay() {
         if (video.paused) {
@@ -301,6 +330,7 @@
     video.addEventListener('click', togglePlay);
 
     function formatTime(seconds) {
+        if (isNaN(seconds)) return "0:00";
         const h = Math.floor(seconds / 3600);
         const m = Math.floor((seconds % 3600) / 60);
         const s = Math.floor(seconds % 60);
@@ -312,6 +342,11 @@
         progressBar.style.width = `${percent}%`;
         timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
     });
+    
+    // Ensure time updates when video is loaded
+    video.addEventListener('loadedmetadata', () => {
+        timeDisplay.textContent = `0:00 / ${formatTime(video.duration)}`;
+    });
 
     progressContainer.addEventListener('click', (e) => {
         const rect = progressContainer.getBoundingClientRect();
@@ -321,11 +356,8 @@
 
     function skipVideo(amount) {
         video.currentTime += amount;
-        if (amount < 0) {
-            triggerSkip('left');
-        } else {
-            triggerSkip('right');
-        }
+        if (amount < 0) triggerSkip('left');
+        else triggerSkip('right');
     }
 
     function triggerSkip(direction) {
@@ -342,58 +374,63 @@
         }
     }
 
+    // --- VOLUME & SETTINGS MENU ---
+    function toggleVolumeMenu(e) {
+        e.stopPropagation();
+        document.getElementById('volume-menu').classList.toggle('show');
+        document.getElementById('settings-menu').classList.remove('show');
+    }
+
+    function toggleSettingsMenu(e) {
+        e.stopPropagation();
+        document.getElementById('settings-menu').classList.toggle('show');
+        document.getElementById('volume-menu').classList.remove('show');
+    }
+
+    // Close menus when clicking outside
+    document.addEventListener('click', () => {
+        document.getElementById('volume-menu').classList.remove('show');
+        document.getElementById('settings-menu').classList.remove('show');
+    });
+
+    volumeSlider.addEventListener('input', (e) => {
+        video.volume = e.target.value;
+    });
+
+    speedSelect.addEventListener('change', (e) => {
+        video.playbackRate = parseFloat(e.target.value);
+    });
+
+    // --- MOBILE GESTURES ---
     let lastTapLeft = 0, lastTapRight = 0;
     const zoneLeft = document.getElementById('zone-left');
     const zoneRight = document.getElementById('zone-right');
 
     zoneLeft.addEventListener('click', () => {
         const now = Date.now();
-        if (now - lastTapLeft < 300) {
-            skipVideo(-10);
-        } else {
-            togglePlay();
-        }
+        if (now - lastTapLeft < 300) skipVideo(-10);
+        else togglePlay();
         lastTapLeft = now;
     });
 
     zoneRight.addEventListener('click', () => {
         const now = Date.now();
-        if (now - lastTapRight < 300) {
-            skipVideo(10);
-        } else {
-            togglePlay();
-        }
+        if (now - lastTapRight < 300) skipVideo(10);
+        else togglePlay();
         lastTapRight = now;
     });
 
+    // --- PC KEYBOARD SHORTCUTS ---
     document.addEventListener('keydown', (e) => {
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-
         switch(e.key) {
-            case ' ':
-                e.preventDefault();
-                togglePlay();
-                break;
-            case 'ArrowRight':
-                skipVideo(10);
-                break;
-            case 'ArrowLeft':
-                skipVideo(-10);
-                break;
-            case 'ArrowUp':
-                e.preventDefault();
-                video.volume = Math.min(1, video.volume + 0.1);
-                break;
-            case 'ArrowDown':
-                e.preventDefault();
-                video.volume = Math.max(0, video.volume - 0.1);
-                break;
-            case 'f':
-                toggleFullscreen();
-                break;
-            case 'm':
-                video.muted = !video.muted;
-                break;
+            case ' ': e.preventDefault(); togglePlay(); break;
+            case 'ArrowRight': skipVideo(10); break;
+            case 'ArrowLeft': skipVideo(-10); break;
+            case 'ArrowUp': e.preventDefault(); video.volume = Math.min(1, video.volume + 0.1); volumeSlider.value = video.volume; break;
+            case 'ArrowDown': e.preventDefault(); video.volume = Math.max(0, video.volume - 0.1); volumeSlider.value = video.volume; break;
+            case 'f': toggleFullscreen(); break;
+            case 'm': video.muted = !video.muted; break;
         }
     });
 </script>
