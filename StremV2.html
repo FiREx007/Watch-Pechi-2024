@@ -12,7 +12,7 @@
         :root {
             --bg: #050505; --surface: #121212; --text: #ffffff; --text-muted: #a3a3a3;
             --border: rgba(255,255,255,0.08); --accent: #00d26a;
-            --player-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            --player-shadow: 0 20px 60px rgba(0,0,0,0.9);
         }
         .light-mode {
             --bg: #f0f0f0; --surface: #ffffff; --text: #000000; --text-muted: #555555;
@@ -24,23 +24,29 @@
             min-height: 100vh;
         }
         
-        /* Ambient Light Glow Effect */
-        #ambient-glow {
-            position: absolute;
-            top: 50%; left: 50%; transform: translate(-50%, -50%);
-            width: 80%; height: 60%;
-            background: transparent;
-            filter: blur(120px);
-            opacity: 0.7;
+        /* THE AMBIENT LIGHT ENGINE CONTAINER */
+        #ambient-container {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
             z-index: 0;
             pointer-events: none;
-            transition: background 0.2s ease;
+            opacity: 0;
+            transition: opacity 1s ease;
+            filter: blur(80px);
+            transform: scale(1.2); /* Push colors off edge */
+        }
+        
+        /* The dynamic gradient */
+        #ambient-gradient {
+            width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #000 0%, #000 100%);
+            transition: background 0.15s linear;
         }
 
         .top-nav {
             position: relative; z-index: 10;
             display: flex; justify-content: space-between; align-items: center;
-            padding: 15px 30px; background: rgba(15, 15, 15, 0.6); backdrop-filter: blur(20px);
+            padding: 15px 30px; background: rgba(15, 15, 15, 0.4); backdrop-filter: blur(20px);
             border-bottom: 1px solid var(--border);
         }
         .logo-area { display: flex; align-items: center; }
@@ -52,12 +58,10 @@
         #player-wrapper {
             position: relative; width: 100%; max-width: 1400px; aspect-ratio: 16 / 9;
             background: #000; box-shadow: var(--player-shadow); overflow: hidden;
-            touch-action: manipulation; border-radius: 12px; border: 1px solid var(--border);
+            touch-action: manipulation; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
         }
         
-        /* Hidden canvas for color sampling */
         #ambient-canvas { display: none; }
-        
         video { width: 100%; height: 100%; object-fit: contain; }
 
         /* THE CUSTOM UI OVERLAY */
@@ -100,7 +104,6 @@
         }
         .progress-container:hover .progress-bar::after { scale: 1; }
 
-        /* Control Buttons */
         .control-row { display: flex; justify-content: space-between; align-items: center; }
         .left-controls, .right-controls { display: flex; align-items: center; gap: 18px; }
         
@@ -142,17 +145,13 @@
         .skip-feedback.show { opacity: 1; }
         .skip-feedback svg { width: 24px; height: 24px; fill: white; }
 
-        .gesture-zone {
-            position: absolute; top: 0; width: 50%; height: 100%;
-            z-index: 5; cursor: pointer;
-        }
+        .gesture-zone { position: absolute; top: 0; width: 50%; height: 100%; z-index: 5; cursor: pointer; }
         .zone-left { left: 0; }
         .zone-right { right: 0; }
 
         /* Mobile Big Touch Buttons */
         .mobile-touch-controls {
-            display: none;
-            position: absolute; top: 50%; transform: translateY(-50%);
+            display: none; position: absolute; top: 50%; transform: translateY(-50%);
             width: 100%; justify-content: space-between; padding: 0 20px;
             box-sizing: border-box; z-index: 6; pointer-events: none;
         }
@@ -160,7 +159,7 @@
             background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2);
             width: 50px; height: 50px; border-radius: 50%;
             display: flex; justify-content: center; align-items: center;
-            pointer-events: auto; backdrop-filter: blur(5px);
+            pointer-events: auto; backdrop-filter: blur(5px); cursor: pointer;
         }
         .touch-btn svg { width: 24px; height: 24px; fill: white; }
 
@@ -171,7 +170,7 @@
             background: rgba(0, 210, 106, 0.1); border: 1px solid var(--accent); color: var(--accent);
             padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 14px; cursor: default;
         }
-        .info-section { display: flex; gap: 30px; padding: 30px; align-items: flex-start; }
+        .info-section { display: flex; gap: 30px; padding: 30px; align-items: flex-start; background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); border-radius: 12px; }
         .poster { width: 180px; border-radius: 8px; box-shadow: var(--player-shadow); border: 1px solid var(--border); }
         .meta h2 { margin: 0 0 10px 0; font-size: 36px; font-weight: 800; letter-spacing: -0.5px; }
         .badges { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
@@ -182,7 +181,7 @@
         .desc { color: var(--text-muted); line-height: 1.6; max-width: 800px; font-size: 15px; }
 
         @media (max-width: 768px) {
-            .info-section { flex-direction: column; align-items: center; text-align: center; padding: 20px; }
+            .info-section { flex-direction: column; align-items: center; text-align: center; padding: 20px; margin: 0 15px; }
             .meta h2 { font-size: 28px; }
             .badges, .server-tags { justify-content: center; }
             .poster { width: 140px; }
@@ -190,7 +189,6 @@
             .time-display, .quality-badge, .volume-container { display: none; }
             .custom-controls { padding: 15px; opacity: 1; background: transparent; }
             .mobile-touch-controls { display: flex; }
-            .gesture-zone { z-index: 4; }
         }
 
         /* WATERMARK */
@@ -225,8 +223,10 @@
 </head>
 <body>
 
-<!-- Ambient Light Glow behind the player -->
-<div id="ambient-glow"></div>
+<!-- Ambient Light Background -->
+<div id="ambient-container">
+    <div id="ambient-gradient"></div>
+</div>
 
 <div class="top-nav">
     <div class="logo-area">
@@ -243,14 +243,12 @@
 <div class="player-section">
     <div id="player-wrapper" class="playing-paused">
         
-        <!-- Hidden canvas for ambient light -->
         <canvas id="ambient-canvas" width="16" height="9"></canvas>
 
         <video id="main-video" playsinline preload="auto" poster="https://pixibay.cc/k1s2asy2brmp_t.jpg">
             <source src="http://192.168.1.43:8080/Pechi_Web.mp4" type="video/mp4">
         </video>
 
-        <!-- Mobile Big Touch Buttons (Overlay) -->
         <div class="mobile-touch-controls">
             <div class="touch-btn" onclick="skipVideo(-10)">
                 <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
@@ -281,7 +279,6 @@
                     <svg class="icon" onclick="skipVideo(-10)" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8zM10 10H8v5h2v-3.5l2 1.5v-2l-2-1z"/></svg>
                     <svg class="icon" onclick="skipVideo(10)" viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8zM14 10h-2v5h2v-3.5l2 1.5v-2l-2-1z"/></svg>
                     
-                    <!-- PC Volume Slider -->
                     <div class="volume-container">
                         <svg class="icon" onclick="video.muted = !video.muted" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
                         <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="1">
@@ -316,7 +313,7 @@
                 <span class="badge">ESub</span>
             </div>
             <p class="desc">
-                A gripping Tamil thriller dubbed in Hindi. Ambient light sync active. Playback optimized for local server.
+                A gripping Tamil thriller dubbed in Hindi. Ambient Light Sync active. Playback optimized for local server.
             </p>
         </div>
     </div>
@@ -408,7 +405,6 @@
         }
     }
 
-    // PC Speed Toggle
     let speeds = [1, 1.5, 2, 0.5];
     let speedIdx = 0;
     function toggleSpeed() {
@@ -417,7 +413,6 @@
         document.querySelector('.quality-badge').textContent = speeds[speedIdx] + 'x Speed';
     }
 
-    // Sync Volume Slider
     volumeSlider.addEventListener('input', (e) => {
         video.volume = e.target.value;
     });
@@ -441,33 +436,64 @@
         lastTapRight = now;
     });
 
-    // --- AMBIENT LIGHT ENGINE ---
+    // --- HIGH-END AMBIENT LIGHT ENGINE ---
     const canvas = document.getElementById('ambient-canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    const glow = document.getElementById('ambient-glow');
+    const ambientContainer = document.getElementById('ambient-container');
+    const gradient = document.getElementById('ambient-gradient');
     let ambientInterval;
 
+    // We draw the video onto a 16x9 canvas to get the colors
+    const width = canvas.width;
+    const height = canvas.height;
+    
+    // The 9 sample points (x, y coordinates on the 16x9 canvas)
+    const points = [
+        { x: 0, y: 0 }, { x: width/2, y: 0 }, { x: width, y: 0 }, // Top edge
+        { x: 0, y: height/2 }, { x: width/2, y: height/2 }, { x: width, y: height/2 }, // Middle
+        { x: 0, y: height }, { x: width/2, y: height }, { x: width, y: height } // Bottom edge
+    ];
+
     video.addEventListener('play', () => {
+        ambientContainer.style.opacity = '1'; // Fade in
+        
+        // We run this at 24fps (every 41ms), matching standard video framerate
         ambientInterval = setInterval(() => {
             if (video.paused || video.ended) return;
-            // Draw the current video frame onto the tiny 16x9 canvas
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
             
-            // Sample the pixel from the center
-            const p = ctx.getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data;
+            // Draw the current frame to the hidden canvas
+            ctx.drawImage(video, 0, 0, width, height);
             
-            // Update the glow color
-            glow.style.background = `rgb(${p[0]}, ${p[1]}, ${p[2]})`;
-        }, 100); // 10 frames per second
+            // Extract the colors from the 9 points
+            const colors = points.map(p => {
+                const data = ctx.getImageData(p.x, p.y, 1, 1).data;
+                return `rgb(${data[0]}, ${data[1]}, ${data[2]})`;
+            });
+
+            // Create a complex radial gradient using the sampled colors
+            // This paints the screen with the video's edges
+            gradient.style.background = `
+                radial-gradient(circle at 0% 0%, ${colors[0]} 0%, transparent 50%),
+                radial-gradient(circle at 50% 0%, ${colors[1]} 0%, transparent 50%),
+                radial-gradient(circle at 100% 0%, ${colors[2]} 0%, transparent 50%),
+                radial-gradient(circle at 0% 50%, ${colors[3]} 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, ${colors[4]} 0%, transparent 50%),
+                radial-gradient(circle at 100% 50%, ${colors[5]} 0%, transparent 50%),
+                radial-gradient(circle at 0% 100%, ${colors[6]} 0%, transparent 50%),
+                radial-gradient(circle at 50% 100%, ${colors[7]} 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, ${colors[8]} 0%, transparent 50%),
+                #000
+            `;
+        }, 41); // ~24 frames per second
     });
 
-    video.addEventListener('pause', () => {
+    function stopAmbient() {
         clearInterval(ambientInterval);
-    });
-    
-    video.addEventListener('ended', () => {
-        clearInterval(ambientInterval);
-    });
+        ambientContainer.style.opacity = '0'; // Fade out
+    }
+
+    video.addEventListener('pause', stopAmbient);
+    video.addEventListener('ended', stopAmbient);
 
     // --- PC KEYBOARD SHORTCUTS ---
     document.addEventListener('keydown', (e) => {
