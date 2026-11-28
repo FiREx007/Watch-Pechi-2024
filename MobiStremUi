@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Pechi (2024) - Mobile</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #000000;
+            --accent: #ffd700; /* Gold */
+            --text: #ffffff;
+            --text-muted: #a3a3a3;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent; /* Remove blue flash on tap */
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: var(--bg); font-family: 'Inter', sans-serif;
+            color: var(--text); overflow: hidden; /* Prevent scroll */
+            position: fixed;
+        }
+
+        /* Ambient Light Background */
+        #ambient-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none; opacity: 0;
+            transition: opacity 1s ease; filter: blur(80px); transform: scale(1.2);
+        }
+        #ambient-gradient { width: 100%; height: 100%; transition: background 0.15s linear; }
+
+        /* Main Player Wrapper */
+        #player-wrapper {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; background: #000;
+        }
+
+        video {
+            width: 100%; height: 100%; object-fit: contain;
+        }
+
+        /* THE MOBILE UI OVERLAY */
+        .mobile-ui {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; /* Let taps pass through to video */
+            display: flex; flex-direction: column; justify-content: space-between;
+            opacity: 1; transition: opacity 0.4s ease;
+            z-index: 10;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, transparent 15%, transparent 85%, rgba(0,0,0,0.9) 100%);
+        }
+
+        .mobile-ui.hidden {
+            opacity: 0;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            padding: env(safe-area-inset-top, 20px) 20px 10px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            pointer-events: auto;
+        }
+
+        .made-by-tag {
+            display: flex; align-items: center; gap: 6px;
+            background: rgba(0,0,0,0.6); padding: 6px 14px; border-radius: 100px;
+            border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);
+        }
+        
+        .made-by-label {
+            font-size: 0.55rem; letter-spacing: 1.5px; text-transform: uppercase;
+            color: var(--accent); font-weight: 800;
+        }
+        
+        .ninja-font {
+            font-family: 'UnifrakturCook', serif; font-weight: 700; font-size: 1.1rem;
+            color: white; line-height: 1;
+        }
+
+        /* Bottom Controls */
+        .bottom-controls {
+            padding: 10px 20px env(safe-area-inset-bottom, 20px) 20px;
+            pointer-events: auto;
+            display: flex; flex-direction: column; gap: 12px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%; height: 4px; background: rgba(255,255,255,0.2);
+            border-radius: 2px; position: relative; pointer-events: auto;
+        }
+        .progress-bar {
+            position: absolute; top: 0; left: 0; height: 100%; width: 0%;
+            background: var(--accent); border-radius: 2px;
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        /* Control Buttons Row */
+        .control-row {
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .left-controls, .right-controls {
+            display: flex; align-items: center; gap: 20px;
+        }
+
+        .icon {
+            width: 24px; height: 24px; fill: white;
+            cursor: pointer; transition: transform 0.1s;
+        }
+        .icon:active {
+            transform: scale(0.9);
+        }
+        
+        /* Big Gold Play Button */
+        #play-btn {
+            width: 36px; height: 36px; fill: var(--accent);
+        }
+
+        .time-display {
+            font-size: 12px; font-weight: 600; color: #ddd;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Gesture Zones (Invisible tap areas) */
+        .gesture-zone {
+            position: absolute; top: 0; width: 50%; height: 100%;
+            z-index: 5; pointer-events: auto;
+        }
+        .zone-left { left: 0; }
+        .zone-right { right: 0; }
+
+        /* Skip Feedback */
+        .skip-feedback {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background: rgba(0,0,0,0.8); color: white; padding: 15px 25px;
+            border-radius: 50px; font-size: 16px; font-weight: 700;
+            display: flex; align-items: center; gap: 8px; opacity: 0;
+            transition: opacity 0.3s ease; z-index: 15; backdrop-filter: blur(10px);
+            pointer-events: none; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .skip-feedback.left { left: 15%; }
+        .skip-feedback.right { right: 15%; }
+        .skip-feedback.show { opacity: 1; }
+        .skip-feedback svg { width: 20px; height: 20px; fill: var(--accent); }
+
+    </style>
+</head>
+<body>
+
+<div id="ambient-container">
+    <div id="ambient-gradient"></div>
+</div>
+
+<div id="player-wrapper">
+    <canvas id="ambient-canvas" width="16" height="9" style="display:none;"></canvas>
+    
+    <video id="main-video" playsinline preload="auto" poster="https://pixibay.cc/k1s2asy2brmp_t.jpg">
+        <source src="http://192.168.1.43:8080/Pechi_Web.mp4" type="video/mp4">
+    </video>
+
+    <!-- Tap Zones (These sit behind the UI, but over the video) -->
+    <div class="gesture-zone zone-left" id="zone-left"></div>
+    <div class="gesture-zone zone-right" id="zone-right"></div>
+
+    <!-- Feedback Elements -->
+    <div class="skip-feedback left" id="fb-left">
+        <svg viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg> 10s
+    </div>
+    <div class="skip-feedback right" id="fb-right">
+        <svg viewBox="0 0 24 24"><path d="M13 6v12l8.5-6L13 6zM4 18l8.5-6L4 6v12z"/></svg> 10s
+    </div>
+
+    <!-- The Mobile UI Overlay -->
+    <div class="mobile-ui" id="mobile-ui">
+        
+        <div class="top-bar">
+            <div class="made-by-tag">
+                <span class="made-by-label">Made by</span>
+                <span class="ninja-font">Ninja Flexx !</span>
+            </div>
+        </div>
+
+        <div class="bottom-controls">
+            <div class="progress-container" id="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+
+            <div class="control-row">
+                <div class="left-controls">
+                    <svg class="icon" id="play-btn" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <svg class="icon" onclick="skipVideo(-10)" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8zM10 10H8v5h2v-3.5l2 1.5v-2l-2-1z"/></svg>
+                    <div class="time-display" id="time-display">0:00 / 0:00</div>
+                </div>
+
+                <div class="right-controls">
+                    <svg class="icon" onclick="toggleFullScreen()" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const video = document.getElementById('main-video');
+    const playBtn = document.getElementById('play-btn');
+    const progressBar = document.getElementById('progress-bar');
+    const progressContainer = document.getElementById('progress-container');
+    const timeDisplay = document.getElementById('time-display');
+    const mobileUI = document.getElementById('mobile-ui');
+
+    // --- 1. UI AUTO-HIDE LOGIC ---
+    let idleTimeout;
+    function showControls() {
+        mobileUI.classList.remove('hidden');
+        clearTimeout(idleTimeout);
+        if (!video.paused) {
+            idleTimeout = setTimeout(() => {
+                mobileUI.classList.add('hidden');
+            }, 5000); // Hide after 5s
+        }
+    }
+
+    // Toggle UI when tapping anywhere outside buttons
+    document.getElementById('player-wrapper').addEventListener('click', (e) => {
+        // If they tap a button, don't hide the UI
+        if (e.target.closest('.bottom-controls')) return;
+        showControls();
+    });
+
+    // --- 2. PLAY / PAUSE ---
+    function togglePlay() {
+        if (video.paused) {
+            video.play();
+            playBtn.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+        } else {
+            video.pause();
+            playBtn.innerHTML = '<path d="M8 5v14l11-7z"/>';
+            showControls(); // Ensure UI stays visible while paused
+        }
+    }
+    playBtn.addEventListener('click', togglePlay);
+    
+    video.addEventListener('play', showControls);
+    video.addEventListener('pause', showControls);
+
+    // --- 3. TIMELINE SYNC ---
+    function formatTime(seconds) {
+        if (isNaN(seconds)) return "0:00";
+        const m = Math.floor((seconds % 3600) / 60);
+        const s = Math.floor(seconds % 60);
+        return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    video.addEventListener('timeupdate', () => {
+        const percent = (video.currentTime / video.duration) * 100;
+        progressBar.style.width = `${percent}%`;
+        timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+    });
+
+    video.addEventListener('loadedmetadata', () => {
+        timeDisplay.textContent = `0:00 / ${formatTime(video.duration)}`;
+    });
+
+    // --- 4. SEEKING ---
+    progressContainer.addEventListener('click', (e) => {
+        const rect = progressContainer.getBoundingClientRect();
+        const pos = (e.clientX - rect.left) / rect.width;
+        video.currentTime = pos * video.duration;
+    });
+
+    function skipVideo(amount) {
+        video.currentTime += amount;
+        const el = amount < 0 ? document.getElementById('fb-left') : document.getElementById('fb-right');
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 800);
+        showControls();
+    }
+
+    function toggleFullScreen() {
+        if (!document.fullscreenElement) {
+            document.getElementById('player-wrapper').requestFullscreen().catch(err => {
+                console.log(`Error attempting to enable fullscreen: ${err.message}`);
+            });
+        } else {
+            document.exitFullscreen();
+        }
+        showControls();
+    }
+
+    // --- 5. DOUBLE TAP TO SKIP GESTURES ---
+    let lastTapLeft = 0, lastTapRight = 0;
+    
+    document.getElementById('zone-left').addEventListener('click', () => {
+        const now = Date.now();
+        if (now - lastTapLeft < 300) skipVideo(-10);
+        lastTapLeft = now;
+        showControls();
+    });
+
+    document.getElementById('zone-right').addEventListener('click', () => {
+        const now = Date.now();
+        if (now - lastTapRight < 300) skipVideo(10);
+        lastTapRight = now;
+        showControls();
+    });
+
+    // --- 6. AMBIENT LIGHT ENGINE ---
+    const canvas = document.getElementById('ambient-canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const ambientContainer = document.getElementById('ambient-container');
+    const gradient = document.getElementById('ambient-gradient');
+    let ambientInterval;
+
+    const width = canvas.width;
+    const height = canvas.height;
+    const points = [
+        { x: 0, y: 0 }, { x: width/2, y: 0 }, { x: width, y: 0 },
+        { x: 0, y: height/2 }, { x: width/2, y: height/2 }, { x: width, y: height/2 },
+        { x: 0, y: height }, { x: width/2, y: height }, { x: width, y: height }
+    ];
+
+    video.addEventListener('play', () => {
+        ambientContainer.style.opacity = '1';
+        ambientInterval = setInterval(() => {
+            if (video.paused || video.ended) return;
+            ctx.drawImage(video, 0, 0, width, height);
+            const colors = points.map(p => {
+                const data = ctx.getImageData(p.x, p.y, 1, 1).data;
+                return `rgb(${data[0]}, ${data[1]}, ${data[2]})`;
+            });
+            gradient.style.background = `
+                radial-gradient(circle at 0% 0%, ${colors[0]} 0%, transparent 50%),
+                radial-gradient(circle at 50% 0%, ${colors[1]} 0%, transparent 50%),
+                radial-gradient(circle at 100% 0%, ${colors[2]} 0%, transparent 50%),
+                radial-gradient(circle at 0% 50%, ${colors[3]} 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, ${colors[4]} 0%, transparent 50%),
+                radial-gradient(circle at 100% 50%, ${colors[5]} 0%, transparent 50%),
+                radial-gradient(circle at 0% 100%, ${colors[6]} 0%, transparent 50%),
+                radial-gradient(circle at 50% 100%, ${colors[7]} 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, ${colors[8]} 0%, transparent 50%),
+                #000
+            `;
+        }, 41);
+    });
+
+    function stopAmbient() {
+        clearInterval(ambientInterval);
+        ambientContainer.style.opacity = '0';
+    }
+    video.addEventListener('pause', stopAmbient);
+    video.addEventListener('ended', stopAmbient);
+
+    // Initialize UI
+    showControls();
+</script>
+
+</body>
+</html>
