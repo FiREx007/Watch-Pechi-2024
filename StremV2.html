@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Pechi (2024)</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
@@ -24,28 +24,16 @@
             min-height: 100vh;
         }
         
-        /* THE AMBIENT LIGHT ENGINE CONTAINER */
+        /* Ambient Light */
         #ambient-container {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            z-index: 0;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 1s ease;
-            filter: blur(80px);
-            transform: scale(1.2); /* Push colors off edge */
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 0; pointer-events: none; opacity: 0;
+            transition: opacity 1s ease; filter: blur(80px); transform: scale(1.2);
         }
-        
-        /* The dynamic gradient */
-        #ambient-gradient {
-            width: 100%; height: 100%;
-            background: radial-gradient(circle at center, #000 0%, #000 100%);
-            transition: background 0.15s linear;
-        }
+        #ambient-gradient { width: 100%; height: 100%; transition: background 0.15s linear; }
 
         .top-nav {
-            position: relative; z-index: 10;
-            display: flex; justify-content: space-between; align-items: center;
+            position: relative; z-index: 10; display: flex; justify-content: space-between; align-items: center;
             padding: 15px 30px; background: rgba(15, 15, 15, 0.4); backdrop-filter: blur(20px);
             border-bottom: 1px solid var(--border);
         }
@@ -58,7 +46,8 @@
         #player-wrapper {
             position: relative; width: 100%; max-width: 1400px; aspect-ratio: 16 / 9;
             background: #000; box-shadow: var(--player-shadow); overflow: hidden;
-            touch-action: manipulation; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
+            touch-action: none; /* Disables native scroll on mobile inside player */
+            border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
         }
         
         #ambient-canvas { display: none; }
@@ -66,31 +55,20 @@
 
         /* THE CUSTOM UI OVERLAY */
         .custom-controls {
-            position: absolute;
-            bottom: 0; left: 0; right: 0;
+            position: absolute; bottom: 0; left: 0; right: 0;
             padding: 30px 20px 15px 20px;
             background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.6) 50%, transparent 100%);
-            z-index: 10;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            pointer-events: none; 
+            z-index: 10; display: flex; flex-direction: column; gap: 12px;
+            opacity: 0; transition: opacity 0.3s ease; pointer-events: none; 
         }
-
         #player-wrapper:hover .custom-controls,
-        #player-wrapper.playing-paused .custom-controls {
-            opacity: 1;
-        }
-
+        #player-wrapper.playing-paused .custom-controls { opacity: 1; }
         .custom-controls * { pointer-events: auto; }
 
         /* Progress Bar */
         .progress-container {
             width: 100%; height: 5px; background: rgba(255,255,255,0.15);
-            border-radius: 3px; position: relative; cursor: pointer;
-            transition: height 0.2s;
+            border-radius: 3px; position: relative; cursor: pointer; transition: height 0.2s;
         }
         .progress-container:hover { height: 8px; }
         .progress-bar {
@@ -142,26 +120,13 @@
         }
         .skip-feedback.left { left: 10%; }
         .skip-feedback.right { right: 10%; }
+        .skip-feedback.center { left: 50%; transform: translate(-50%, -50%); }
         .skip-feedback.show { opacity: 1; }
         .skip-feedback svg { width: 24px; height: 24px; fill: white; }
 
         .gesture-zone { position: absolute; top: 0; width: 50%; height: 100%; z-index: 5; cursor: pointer; }
         .zone-left { left: 0; }
         .zone-right { right: 0; }
-
-        /* Mobile Big Touch Buttons */
-        .mobile-touch-controls {
-            display: none; position: absolute; top: 50%; transform: translateY(-50%);
-            width: 100%; justify-content: space-between; padding: 0 20px;
-            box-sizing: border-box; z-index: 6; pointer-events: none;
-        }
-        .touch-btn {
-            background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2);
-            width: 50px; height: 50px; border-radius: 50%;
-            display: flex; justify-content: center; align-items: center;
-            pointer-events: auto; backdrop-filter: blur(5px); cursor: pointer;
-        }
-        .touch-btn svg { width: 24px; height: 24px; fill: white; }
 
         /* Info Section */
         .main-container { max-width: 1400px; margin: 0 auto; padding-bottom: 50px; position: relative; z-index: 1; }
@@ -170,7 +135,10 @@
             background: rgba(0, 210, 106, 0.1); border: 1px solid var(--accent); color: var(--accent);
             padding: 8px 16px; border-radius: 6px; font-weight: 700; font-size: 14px; cursor: default;
         }
-        .info-section { display: flex; gap: 30px; padding: 30px; align-items: flex-start; background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); border-radius: 12px; }
+        .info-section { 
+            display: flex; gap: 30px; padding: 30px; align-items: flex-start; 
+            background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); border-radius: 12px; 
+        }
         .poster { width: 180px; border-radius: 8px; box-shadow: var(--player-shadow); border: 1px solid var(--border); }
         .meta h2 { margin: 0 0 10px 0; font-size: 36px; font-weight: 800; letter-spacing: -0.5px; }
         .badges { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
@@ -188,7 +156,6 @@
             .top-nav { padding: 15px 20px; }
             .time-display, .quality-badge, .volume-container { display: none; }
             .custom-controls { padding: 15px; opacity: 1; background: transparent; }
-            .mobile-touch-controls { display: flex; }
         }
 
         /* WATERMARK */
@@ -223,7 +190,6 @@
 </head>
 <body>
 
-<!-- Ambient Light Background -->
 <div id="ambient-container">
     <div id="ambient-gradient"></div>
 </div>
@@ -249,23 +215,19 @@
             <source src="http://192.168.1.43:8080/Pechi_Web.mp4" type="video/mp4">
         </video>
 
-        <div class="mobile-touch-controls">
-            <div class="touch-btn" onclick="skipVideo(-10)">
-                <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
-            </div>
-            <div class="touch-btn" onclick="skipVideo(10)">
-                <svg viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"/></svg>
-            </div>
-        </div>
-
+        <!-- Gesture Zones (Mobile & PC) -->
         <div class="gesture-zone zone-left" id="zone-left"></div>
         <div class="gesture-zone zone-right" id="zone-right"></div>
 
+        <!-- Visual Feedback -->
         <div class="skip-feedback left" id="fb-left">
             <svg viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg> -10s
         </div>
         <div class="skip-feedback right" id="fb-right">
             <svg viewBox="0 0 24 24"><path d="M13 6v12l8.5-6L13 6zM4 18l8.5-6L4 6v12z"/></svg> +10s
+        </div>
+        <div class="skip-feedback center" id="fb-vol">
+            <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg> <span id="vol-text">100%</span>
         </div>
 
         <div class="custom-controls">
@@ -288,7 +250,7 @@
                 </div>
 
                 <div class="right-controls">
-                    <div class="quality-badge" onclick="toggleSpeed()">1x Speed</div>
+                    <div class="quality-badge" onclick="toggleSpeed()">1x</div>
                     <div class="quality-badge">1080p</div>
                     <svg class="icon" onclick="toggleFullScreen()" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
                 </div>
@@ -313,31 +275,13 @@
                 <span class="badge">ESub</span>
             </div>
             <p class="desc">
-                A gripping Tamil thriller dubbed in Hindi. Ambient Light Sync active. Playback optimized for local server.
+                Double-tap sides to skip. Swipe up/down for volume.
             </p>
         </div>
     </div>
 </div>
 
 <script>
-    // --- THEME TOGGLE ---
-    const themeIcon = document.getElementById('theme-icon');
-    if (localStorage.getItem('theme') === 'light') {
-        document.body.classList.add('light-mode');
-        themeIcon.innerHTML = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" fill="currentColor"/>';
-    }
-    function toggleTheme() {
-        document.body.classList.toggle('light-mode');
-        if (document.body.classList.contains('light-mode')) {
-            localStorage.setItem('theme', 'light');
-            themeIcon.innerHTML = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" fill="currentColor"/>';
-        } else {
-            localStorage.setItem('theme', 'dark');
-            themeIcon.innerHTML = '<path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
-        }
-    }
-
-    // --- PLAYER LOGIC ---
     const video = document.getElementById('main-video');
     const playBtn = document.getElementById('play-btn');
     const progressBar = document.getElementById('progress-bar');
@@ -345,6 +289,7 @@
     const timeDisplay = document.getElementById('time-display');
     const playerWrapper = document.getElementById('player-wrapper');
     const volumeSlider = document.getElementById('volume-slider');
+    const volText = document.getElementById('vol-text');
 
     function togglePlay() {
         if (video.paused) {
@@ -410,14 +355,61 @@
     function toggleSpeed() {
         speedIdx = (speedIdx + 1) % speeds.length;
         video.playbackRate = speeds[speedIdx];
-        document.querySelector('.quality-badge').textContent = speeds[speedIdx] + 'x Speed';
+        document.querySelector('.quality-badge').textContent = speeds[speedIdx] + 'x';
     }
 
     volumeSlider.addEventListener('input', (e) => {
         video.volume = e.target.value;
     });
 
-    // --- MOBILE DOUBLE TAP GESTURES ---
+    // --- AMBIENT LIGHT ENGINE ---
+    const canvas = document.getElementById('ambient-canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const ambientContainer = document.getElementById('ambient-container');
+    const gradient = document.getElementById('ambient-gradient');
+    let ambientInterval;
+
+    const width = canvas.width;
+    const height = canvas.height;
+    
+    const points = [
+        { x: 0, y: 0 }, { x: width/2, y: 0 }, { x: width, y: 0 },
+        { x: 0, y: height/2 }, { x: width/2, y: height/2 }, { x: width, y: height/2 },
+        { x: 0, y: height }, { x: width/2, y: height }, { x: width, y: height }
+    ];
+
+    video.addEventListener('play', () => {
+        ambientContainer.style.opacity = '1';
+        ambientInterval = setInterval(() => {
+            if (video.paused || video.ended) return;
+            ctx.drawImage(video, 0, 0, width, height);
+            const colors = points.map(p => {
+                const data = ctx.getImageData(p.x, p.y, 1, 1).data;
+                return `rgb(${data[0]}, ${data[1]}, ${data[2]})`;
+            });
+            gradient.style.background = `
+                radial-gradient(circle at 0% 0%, ${colors[0]} 0%, transparent 50%),
+                radial-gradient(circle at 50% 0%, ${colors[1]} 0%, transparent 50%),
+                radial-gradient(circle at 100% 0%, ${colors[2]} 0%, transparent 50%),
+                radial-gradient(circle at 0% 50%, ${colors[3]} 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, ${colors[4]} 0%, transparent 50%),
+                radial-gradient(circle at 100% 50%, ${colors[5]} 0%, transparent 50%),
+                radial-gradient(circle at 0% 100%, ${colors[6]} 0%, transparent 50%),
+                radial-gradient(circle at 50% 100%, ${colors[7]} 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, ${colors[8]} 0%, transparent 50%),
+                #000
+            `;
+        }, 41);
+    });
+
+    function stopAmbient() {
+        clearInterval(ambientInterval);
+        ambientContainer.style.opacity = '0';
+    }
+    video.addEventListener('pause', stopAmbient);
+    video.addEventListener('ended', stopAmbient);
+
+    // --- GESTURES (Double Tap & Swipe) ---
     let lastTapLeft = 0, lastTapRight = 0;
     const zoneLeft = document.getElementById('zone-left');
     const zoneRight = document.getElementById('zone-right');
@@ -436,64 +428,36 @@
         lastTapRight = now;
     });
 
-    // --- HIGH-END AMBIENT LIGHT ENGINE ---
-    const canvas = document.getElementById('ambient-canvas');
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    const ambientContainer = document.getElementById('ambient-container');
-    const gradient = document.getElementById('ambient-gradient');
-    let ambientInterval;
+    // Swipe for Volume
+    let touchStartY = 0;
+    playerWrapper.addEventListener('touchstart', (e) => {
+        touchStartY = e.touches[0].clientY;
+    }, { passive: true });
 
-    // We draw the video onto a 16x9 canvas to get the colors
-    const width = canvas.width;
-    const height = canvas.height;
-    
-    // The 9 sample points (x, y coordinates on the 16x9 canvas)
-    const points = [
-        { x: 0, y: 0 }, { x: width/2, y: 0 }, { x: width, y: 0 }, // Top edge
-        { x: 0, y: height/2 }, { x: width/2, y: height/2 }, { x: width, y: height/2 }, // Middle
-        { x: 0, y: height }, { x: width/2, y: height }, { x: width, y: height } // Bottom edge
-    ];
-
-    video.addEventListener('play', () => {
-        ambientContainer.style.opacity = '1'; // Fade in
+    playerWrapper.addEventListener('touchmove', (e) => {
+        if (touchStartY === 0) return;
+        const touchEndY = e.touches[0].clientY;
+        const deltaY = touchStartY - touchEndY; 
         
-        // We run this at 24fps (every 41ms), matching standard video framerate
-        ambientInterval = setInterval(() => {
-            if (video.paused || video.ended) return;
-            
-            // Draw the current frame to the hidden canvas
-            ctx.drawImage(video, 0, 0, width, height);
-            
-            // Extract the colors from the 9 points
-            const colors = points.map(p => {
-                const data = ctx.getImageData(p.x, p.y, 1, 1).data;
-                return `rgb(${data[0]}, ${data[1]}, ${data[2]})`;
-            });
+        // 1 pixel = 1% volume change (adjust sensitivity here)
+        const volChange = deltaY / 200; 
+        let newVol = video.volume + volChange;
+        newVol = Math.max(0, Math.min(1, newVol));
+        
+        video.volume = newVol;
+        volumeSlider.value = newVol;
+        
+        // Show Feedback
+        volText.textContent = Math.round(newVol * 100) + '%';
+        document.getElementById('fb-vol').classList.add('show');
+        
+        touchStartY = touchEndY; 
+    }, { passive: true });
 
-            // Create a complex radial gradient using the sampled colors
-            // This paints the screen with the video's edges
-            gradient.style.background = `
-                radial-gradient(circle at 0% 0%, ${colors[0]} 0%, transparent 50%),
-                radial-gradient(circle at 50% 0%, ${colors[1]} 0%, transparent 50%),
-                radial-gradient(circle at 100% 0%, ${colors[2]} 0%, transparent 50%),
-                radial-gradient(circle at 0% 50%, ${colors[3]} 0%, transparent 50%),
-                radial-gradient(circle at 50% 50%, ${colors[4]} 0%, transparent 50%),
-                radial-gradient(circle at 100% 50%, ${colors[5]} 0%, transparent 50%),
-                radial-gradient(circle at 0% 100%, ${colors[6]} 0%, transparent 50%),
-                radial-gradient(circle at 50% 100%, ${colors[7]} 0%, transparent 50%),
-                radial-gradient(circle at 100% 100%, ${colors[8]} 0%, transparent 50%),
-                #000
-            `;
-        }, 41); // ~24 frames per second
+    playerWrapper.addEventListener('touchend', () => {
+        touchStartY = 0;
+        setTimeout(() => document.getElementById('fb-vol').classList.remove('show'), 800);
     });
-
-    function stopAmbient() {
-        clearInterval(ambientInterval);
-        ambientContainer.style.opacity = '0'; // Fade out
-    }
-
-    video.addEventListener('pause', stopAmbient);
-    video.addEventListener('ended', stopAmbient);
 
     // --- PC KEYBOARD SHORTCUTS ---
     document.addEventListener('keydown', (e) => {
@@ -504,7 +468,7 @@
             case 'ArrowLeft': skipVideo(-10); break;
             case 'ArrowUp': e.preventDefault(); video.volume = Math.min(1, video.volume + 0.1); volumeSlider.value = video.volume; break;
             case 'ArrowDown': e.preventDefault(); video.volume = Math.max(0, video.volume - 0.1); volumeSlider.value = video.volume; break;
-            case 'f': toggleFullscreen(); break;
+            case 'f': toggleFullScreen(); break;
             case 'm': video.muted = !video.muted; break;
         }
     });
