@@ -11,7 +11,8 @@
     <style>
         :root {
             --bg: #050505; --surface: #121212; --text: #ffffff; --text-muted: #a3a3a3;
-            --border: rgba(255,255,255,0.08); --accent: #00d26a;
+            --border: rgba(255,255,255,0.08); 
+            --accent: #00d26a; /* PC Green */
             --player-shadow: 0 20px 60px rgba(0,0,0,0.9);
         }
         .light-mode {
@@ -24,7 +25,7 @@
             min-height: 100vh;
         }
         
-        /* Ambient Light */
+        /* Ambient Light Background */
         #ambient-container {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
             z-index: 0; pointer-events: none; opacity: 0;
@@ -46,7 +47,6 @@
         #player-wrapper {
             position: relative; width: 100%; max-width: 1400px; aspect-ratio: 16 / 9;
             background: #000; box-shadow: var(--player-shadow); overflow: hidden;
-            touch-action: none; /* Disables native scroll on mobile inside player */
             border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
         }
         
@@ -120,7 +120,6 @@
         }
         .skip-feedback.left { left: 10%; }
         .skip-feedback.right { right: 10%; }
-        .skip-feedback.center { left: 50%; transform: translate(-50%, -50%); }
         .skip-feedback.show { opacity: 1; }
         .skip-feedback svg { width: 24px; height: 24px; fill: white; }
 
@@ -148,14 +147,47 @@
         }
         .desc { color: var(--text-muted); line-height: 1.6; max-width: 800px; font-size: 15px; }
 
+        /* ==========================================================================
+           MOBILE ONLY TWEAKS (GOLDEN THEME, CLEAN UI, NO SCROLL VOL)
+           ========================================================================== */
         @media (max-width: 768px) {
+            :root { --accent: #ffd700; } /* Golden Theme for Mobile */
+            
+            .player-section { padding: 10px 0; } /* Tighter fit */
+            #player-wrapper { border-radius: 0; border: none; } /* Full bleed edge-to-edge */
+            
             .info-section { flex-direction: column; align-items: center; text-align: center; padding: 20px; margin: 0 15px; }
             .meta h2 { font-size: 28px; }
             .badges, .server-tags { justify-content: center; }
             .poster { width: 140px; }
             .top-nav { padding: 15px 20px; }
+            
+            /* Hide Clutter */
             .time-display, .quality-badge, .volume-container { display: none; }
-            .custom-controls { padding: 15px; opacity: 1; background: transparent; }
+            
+            /* Golden Clean Controls */
+            .custom-controls { 
+                padding: 40px 15px 15px 15px; 
+                background: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.7) 50%, transparent 100%);
+                transition: opacity 0.4s ease, transform 0.4s ease;
+            }
+            
+            /* Auto-hide logic classes */
+            .custom-controls.hidden {
+                opacity: 0;
+                pointer-events: none;
+                transform: translateY(20px);
+            }
+            
+            .custom-controls * { pointer-events: auto; }
+            .icon { fill: var(--accent); } /* Golden Icons */
+            .icon:hover { fill: var(--accent); }
+            
+            .progress-container { height: 3px; background: rgba(255,255,255,0.2); margin-bottom: 5px; }
+            .progress-bar { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+            
+            /* Kill Tap-to-pause in center, leave only gesture zones */
+            .gesture-zone { z-index: 5; }
         }
 
         /* WATERMARK */
@@ -215,7 +247,7 @@
             <source src="http://192.168.1.43:8080/Pechi_Web.mp4" type="video/mp4">
         </video>
 
-        <!-- Gesture Zones (Mobile & PC) -->
+        <!-- Gesture Zones (Double Tap only now) -->
         <div class="gesture-zone zone-left" id="zone-left"></div>
         <div class="gesture-zone zone-right" id="zone-right"></div>
 
@@ -226,11 +258,9 @@
         <div class="skip-feedback right" id="fb-right">
             <svg viewBox="0 0 24 24"><path d="M13 6v12l8.5-6L13 6zM4 18l8.5-6L4 6v12z"/></svg> +10s
         </div>
-        <div class="skip-feedback center" id="fb-vol">
-            <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg> <span id="vol-text">100%</span>
-        </div>
 
-        <div class="custom-controls">
+        <!-- CUSTOM UI -->
+        <div class="custom-controls" id="custom-controls">
             <div class="progress-container" id="progress-container">
                 <div class="progress-bar" id="progress-bar"></div>
             </div>
@@ -275,7 +305,7 @@
                 <span class="badge">ESub</span>
             </div>
             <p class="desc">
-                Double-tap sides to skip. Swipe up/down for volume.
+                Double-tap sides to skip. Tap center to show UI.
             </p>
         </div>
     </div>
@@ -289,7 +319,10 @@
     const timeDisplay = document.getElementById('time-display');
     const playerWrapper = document.getElementById('player-wrapper');
     const volumeSlider = document.getElementById('volume-slider');
-    const volText = document.getElementById('vol-text');
+    const customControls = document.getElementById('custom-controls');
+
+    // Detect if mobile
+    const isMobile = window.matchMedia("(max-width: 768px)").matches;
 
     function togglePlay() {
         if (video.paused) {
@@ -304,7 +337,6 @@
     }
     
     playBtn.addEventListener('click', togglePlay);
-    video.addEventListener('click', togglePlay);
 
     function formatTime(seconds) {
         if (isNaN(seconds)) return "0:00";
@@ -371,7 +403,6 @@
 
     const width = canvas.width;
     const height = canvas.height;
-    
     const points = [
         { x: 0, y: 0 }, { x: width/2, y: 0 }, { x: width, y: 0 },
         { x: 0, y: height/2 }, { x: width/2, y: height/2 }, { x: width, y: height/2 },
@@ -409,54 +440,53 @@
     video.addEventListener('pause', stopAmbient);
     video.addEventListener('ended', stopAmbient);
 
-    // --- GESTURES (Double Tap & Swipe) ---
+    // --- UI HIDING LOGIC ---
+    let idleTimeout;
+
+    function showControls() {
+        customControls.classList.remove('hidden');
+        clearTimeout(idleTimeout);
+        if (!video.paused && isMobile) {
+            idleTimeout = setTimeout(() => {
+                customControls.classList.add('hidden');
+            }, 5000); // Hide after 5 seconds of inactivity on mobile
+        }
+    }
+
+    // Clicking anywhere on mobile should reveal UI, NOT play/pause
+    playerWrapper.addEventListener('click', () => {
+        if (isMobile) {
+            showControls();
+        }
+    });
+
+    // PC only: Click to play/pause
+    if (!isMobile) {
+        video.addEventListener('click', togglePlay);
+        playerWrapper.addEventListener('mousemove', showControls);
+    }
+
+    // --- GESTURES (Double Tap to Skip) ---
     let lastTapLeft = 0, lastTapRight = 0;
     const zoneLeft = document.getElementById('zone-left');
     const zoneRight = document.getElementById('zone-right');
 
     zoneLeft.addEventListener('click', () => {
         const now = Date.now();
-        if (now - lastTapLeft < 300) skipVideo(-10);
-        else togglePlay();
+        if (now - lastTapLeft < 300) {
+            skipVideo(-10);
+        }
         lastTapLeft = now;
+        showControls(); // Ensure UI pops up on touch
     });
 
     zoneRight.addEventListener('click', () => {
         const now = Date.now();
-        if (now - lastTapRight < 300) skipVideo(10);
-        else togglePlay();
+        if (now - lastTapRight < 300) {
+            skipVideo(10);
+        }
         lastTapRight = now;
-    });
-
-    // Swipe for Volume
-    let touchStartY = 0;
-    playerWrapper.addEventListener('touchstart', (e) => {
-        touchStartY = e.touches[0].clientY;
-    }, { passive: true });
-
-    playerWrapper.addEventListener('touchmove', (e) => {
-        if (touchStartY === 0) return;
-        const touchEndY = e.touches[0].clientY;
-        const deltaY = touchStartY - touchEndY; 
-        
-        // 1 pixel = 1% volume change (adjust sensitivity here)
-        const volChange = deltaY / 200; 
-        let newVol = video.volume + volChange;
-        newVol = Math.max(0, Math.min(1, newVol));
-        
-        video.volume = newVol;
-        volumeSlider.value = newVol;
-        
-        // Show Feedback
-        volText.textContent = Math.round(newVol * 100) + '%';
-        document.getElementById('fb-vol').classList.add('show');
-        
-        touchStartY = touchEndY; 
-    }, { passive: true });
-
-    playerWrapper.addEventListener('touchend', () => {
-        touchStartY = 0;
-        setTimeout(() => document.getElementById('fb-vol').classList.remove('show'), 800);
+        showControls(); // Ensure UI pops up on touch
     });
 
     // --- PC KEYBOARD SHORTCUTS ---
@@ -472,6 +502,9 @@
             case 'm': video.muted = !video.muted; break;
         }
     });
+
+    // Initial setup
+    showControls();
 </script>
 
 </body>
